@@ -50,7 +50,7 @@ class MailDocumentParser(NativeMailDocumentParser):
     """
 
     name = "Paperless-ngx mail parser"
-    version = "3.5.0"
+    version = "3.5.1"
     author = "toweosp"
     url = "https://github.com/toweosp/paperlessngx-mail-parser"
 
