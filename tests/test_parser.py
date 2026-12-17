@@ -1,4 +1,5 @@
 from contextlib import _GeneratorContextManager
+import subprocess
 from pathlib import Path
 
 from pdf2image import convert_from_path
@@ -149,3 +150,42 @@ def test_get_text(
         sample: Path = Path(f"{samples_dir}/{filename}.eml")
         parser.parse(document_path=sample, mime_type="message/rfc822")
         assert parser.get_text() == content
+
+
+@pytest.mark.django_db
+def test_text_mail_angle_brackets_are_rendered(
+    make_mail_parser: _GeneratorContextManager,
+    samples_dir: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Text parts containing <...> (e.g. forwarded Outlook mails) must be
+    rendered literally and not be interpreted as HTML by Chromium."""
+
+    class Monkey:
+        def __init__(self):
+            self.pdf_layout = MailRule.PdfLayout.TEXT_ONLY
+            self.consumption_scope = MailRule.ConsumptionScope.EML_ONLY
+
+    monkeypatch.setattr(MailRule.objects, "get", lambda pk: Monkey())
+
+    with make_mail_parser as parser:
+        sample: Path = Path(f"{samples_dir}/txt_forwarded_angle_brackets.eml")
+        parser.configure(ParserContext(mailrule_id=1))
+        parser.parse(document_path=sample, mime_type="message/rfc822")
+
+        pdf_text = subprocess.run(
+            ["pdftotext", "-layout", str(parser._archive_path), "-"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+
+        for expected in [
+            "<service@example.com>",
+            "<alice@example.com>",
+            "<https://example.com/order?id=1&x=2>",
+            "<!-- not a comment",
+            "<title> and <style>",
+            "Best regards",
+        ]:
+            assert expected in pdf_text

@@ -1,3 +1,4 @@
+import html
 import re
 import shutil
 from subprocess import CalledProcessError
@@ -212,7 +213,7 @@ class MailDocumentParser(NativeMailDocumentParser):
 
             with TikaClient(tika_url=tika_url) as client:
                 txt_content_as_html = (
-                    "<tt>" + (parsed.text.replace("\n", "<br>")
+                    "<tt>" + (html.escape(parsed.text).replace("\n", "<br>")
                     if parsed.text
                     else "") + "</tt>"
                 )

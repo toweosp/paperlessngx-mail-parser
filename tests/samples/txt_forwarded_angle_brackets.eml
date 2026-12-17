@@ -1,0 +1,22 @@
+From: Alice Example <alice@example.com>
+To: Bob Example <bob@example.com>
+Subject: FW: Your order
+Date: Sun, 02 Aug 2026 13:21:00 +0000
+Message-ID: <testmessage-angle-brackets@example.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Hi Bob,
+
+see below.
+
+-----Original Message-----
+From: Customer Service <service@example.com>
+To: Alice Example <alice@example.com>
+Subject: Your order
+
+Details at <https://example.com/order?id=1&x=2>
+Hint: <!-- not a comment
+See <title> and <style>
+Best regards
