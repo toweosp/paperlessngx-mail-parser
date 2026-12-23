@@ -24,6 +24,7 @@ from paperless.parsers.tesseract import _SUPPORTED_MIME_TYPES as tesseract_mime_
 from paperless.parsers.tesseract import RasterisedDocumentParser
 from paperless_mail.models import MailRule
 from paperless.parsers.mail import MailDocumentParser as NativeMailDocumentParser
+from paperlessngx_mail_parser.smime import unwrap_signed_message
 from tika_client import TikaClient
 from tika_client.data_models import TikaResponse
 
@@ -47,6 +48,8 @@ class MailDocumentParser(NativeMailDocumentParser):
         "if available, use html, else use text version".
 
         Preserve original html e-mail content as far as possible.
+
+        Extract the content of opaque signed S/MIME e-mails (without verifying the signature).
     """
 
     name = "Paperless-ngx mail parser"
@@ -414,6 +417,9 @@ class MailDocumentParser(NativeMailDocumentParser):
 
         parsed = MailMessage.from_bytes(message_payload)
 
+        # the content of opaque signed mails is embedded in the signature (smime.p7m)
+        was_opaque_signed: bool = unwrap_signed_message(parsed.obj)
+
         # set document created date
         if is_naive(parsed.date):
             self.date = make_aware(parsed.date)
@@ -455,7 +461,12 @@ class MailDocumentParser(NativeMailDocumentParser):
                     pdfs_to_merge.append(text_pdf)
 
         final_pdf: Path = merge_pdfs(pdfs_to_merge)
-        if consumption_scope != MailRule.ConsumptionScope.EVERYTHING:
+        # Paperless-ngx only sees smime.p7m when fetching opaque signed mails and can't consume
+        # their attachments separately, so always include them
+        if (
+            consumption_scope != MailRule.ConsumptionScope.EVERYTHING
+            or was_opaque_signed
+        ):
             pdfs: list[Path] = create_attachments_pdfs(parsed)
             if pdfs:
                 # If we cannot merge attachments (e.g.because they are signed) we include a note after the e-mail text

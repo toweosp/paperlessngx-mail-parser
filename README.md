@@ -11,6 +11,8 @@
 
 * Preserve original html e-mail content as far as possible. PDF/A version is created using ghostscript preserving links included in the e-mail.
 
+* Extract text, html and attachments of opaque signed S/MIME e-mails (`smime.p7m`). Their attachments are always included in the archived document, even if consumption scope is EVERYTHING, as Paperless-ngx can't consume them separately. The signature is **not** verified. Encrypted e-mails are not supported.
+
 ## Prerequisites
 * Paperless-ngx version 3
 
