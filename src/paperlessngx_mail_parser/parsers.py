@@ -1,6 +1,7 @@
 import html
 import re
 import shutil
+from importlib.metadata import version as package_version
 from subprocess import CalledProcessError
 from uuid import uuid4
 from pathlib import Path
@@ -53,7 +54,8 @@ class MailDocumentParser(NativeMailDocumentParser):
     """
 
     name = "Paperless-ngx mail parser"
-    version = "3.5.1"
+    # defined in pyproject.toml
+    version = package_version("paperlessngx_mail_parser")
     author = "toweosp"
     url = "https://github.com/toweosp/paperlessngx-mail-parser"
 
