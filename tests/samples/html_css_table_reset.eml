@@ -1,0 +1,20 @@
+From: Alice Example <alice@example.com>
+To: Bob Example <bob@example.com>
+Subject: Mail with css reset
+Date: Wed, 23 Dec 2026 09:53:57 +0100
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+<!doctype html>
+<html>
+<head>
+<style>
+html, body { margin: 0 auto !important; padding: 0 !important; height: 100% !important; width: 100% !important; }
+table { border-spacing: 0 !important; border-collapse: collapse !important; table-layout: fixed !important; margin: 0 auto; padding: 0; }
+td { padding: 30px !important; text-align: center !important; }
+p { margin: 0 !important; }
+</style>
+</head>
+<body><table width="100%"><tr><td>Content</td></tr></table></body>
+</html>

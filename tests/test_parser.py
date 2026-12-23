@@ -1,4 +1,5 @@
 from contextlib import _GeneratorContextManager
+import re
 import subprocess
 from pathlib import Path
 
@@ -189,3 +190,26 @@ def test_text_mail_angle_brackets_are_rendered(
             "Best regards",
         ]:
             assert expected in pdf_text
+
+
+@pytest.mark.django_db
+def test_header_is_not_affected_by_mail_css(
+    make_mail_parser: _GeneratorContextManager, samples_dir: Path
+):
+    """Styles of the mail (e.g. "table-layout: fixed") must not shift the header."""
+    with make_mail_parser as parser:
+        sample: Path = Path(f"{samples_dir}/html_css_table_reset.eml")
+        parser.parse(document_path=sample, mime_type="message/rfc822")
+
+        bbox = subprocess.run(
+            ["pdftotext", "-bbox", str(parser._archive_path), "-"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+
+    assert ">Content</word>" in bbox
+    alice = re.search(r'xMin="([\d.]+)"[^>]*>Alice</word>', bbox)
+    assert alice
+    # header values start in the left quarter of the page (595pt), not in the middle
+    assert float(alice.group(1)) < 150

@@ -159,39 +159,47 @@ class MailDocumentParser(NativeMailDocumentParser):
             template: Template = Template("""
                 {% autoescape on %}
                 <html>
-                <style>
-                    .toweosp {
-                        background-color: lightgray;
-                        border: 1px solid #888;
-                        border-collapse: separate;
-                        border-spacing: 2px;
-                        font-family: monospace;
-                    }
-
-                    .toweosp td {
-                        padding: 2px;
-                    }
-
-                    .toweosp td:first-child {
-                        color: gray;
-                        text-align: right;
-                    }
-
-                    .toweosp td:nth-child(2) {
-                        color: black;
-                    }
-
-                    .toweosp tr:nth-child(2) td:nth-child(2) {
-                        font-weight: bold;
-                    }
-                    
-                </style>
-
                 <head>
                     <meta charset="UTF-8">
                 </head>
 
                 <body>
+                    <!-- header is placed in a shadow root to isolate it from the css styles of the mail -->
+                    <toweosp-header>
+                    <template shadowrootmode="open">
+                    <style>
+                        :host {
+                            all: initial !important;
+                            display: block !important;
+                            /* otherwise background colors aren't printed */
+                            print-color-adjust: inherit !important;
+                        }
+
+                        .toweosp {
+                            background-color: lightgray;
+                            border: 1px solid #888;
+                            border-collapse: separate;
+                            border-spacing: 2px;
+                            font-family: monospace;
+                        }
+
+                        .toweosp td {
+                            padding: 2px;
+                        }
+
+                        .toweosp td:first-child {
+                            color: gray;
+                            text-align: right;
+                        }
+
+                        .toweosp td:nth-child(2) {
+                            color: black;
+                        }
+
+                        .toweosp tr:nth-child(2) td:nth-child(2) {
+                            font-weight: bold;
+                        }
+                    </style>
 
                     <table class="toweosp" width="100%">
                     {% for label, value in header %}
@@ -201,6 +209,8 @@ class MailDocumentParser(NativeMailDocumentParser):
                     </tr>
                     {% endfor %}
                     </table>
+                    </template>
+                    </toweosp-header>
                     <p></p>
                 </body>
                 </html>
